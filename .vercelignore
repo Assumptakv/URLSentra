@@ -19,3 +19,11 @@ train_models*.py
 requirements-dev.txt
 requirements-vercel.txt
 config/settings_before_vercel.py
+
+# Include V7 production files
+!data/
+data/*
+!data/processed/
+data/processed/*
+!data/processed/model_thresholds_v7.json
+!ml_model/random_forest_v7_registered_domain_grouped.joblib

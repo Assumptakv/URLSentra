@@ -106,7 +106,7 @@ export default function Dashboard() {
       }
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/detector/check/`,
+        "/api/detector/check/",
         {
           method: "POST",
           headers: {

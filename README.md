@@ -1,38 +1,25 @@
 ﻿# URLSentra
 
-**A Machine Learning-Based Phishing URL Detection System**
+A Machine Learning-Based Phishing URL Detection System
 
-URLSentra is a web-based application designed to identify potentially malicious phishing URLs using machine learning.
+URLSentra is a web-based application that uses machine learning to identify potentially phishing URLs. It allows users to submit URLs, view detection results, and review their URL-check history.
 
-The application allows users to submit website URLs for analysis and receive predictions indicating whether a URL is likely to be phishing or legitimate.
+## 1. System Architecture
 
-The system combines a Django REST Framework backend, a Next.js frontend, Supabase authentication, and a Random Forest classification model.
+URLSentra consists of four main components:
 
-## Project Objectives
+- **Frontend:** Next.js application for the user interface.
+- **Backend:** Django REST Framework API for processing requests.
+- **Authentication and Database:** Supabase for user authentication and data storage.
+- **Machine Learning:** Random Forest model for phishing URL detection.
 
-- Develop a web application for phishing URL detection.
-- Apply machine learning techniques to classify URLs.
-- Provide users with an interface for checking suspicious links.
-- Integrate user authentication.
-- Present URL analysis results through a dashboard.
-
-## Main Features
-
-- User registration and login.
-- Password recovery.
-- Authenticated URL checking.
-- Machine learning-based phishing detection.
-- Phishing probability reporting.
-- Dashboard displaying URL checking statistics.
-- Supabase authentication integration.
-
-## Technologies Used
+## 2. Technologies Used
 
 ### Frontend
 - Next.js 16.4.6
 - React 19.3.0
 - TypeScript
-- Tailwind CSS 4.3.3
+- Tailwind CSS
 - Supabase JavaScript Client
 - Lucide React
 
@@ -40,167 +27,179 @@ The system combines a Django REST Framework backend, a Next.js frontend, Supabas
 - Python
 - Django 6.1.4
 - Django REST Framework 3.18.3
-- Django CORS Headers
+- django-cors-headers
 - Supabase Python Client
 
-### Machine Learning
-- Scikit-learn 1.10.0
+### Machine Learning and Data Processing
+- Scikit-learn
 - Pandas
 - NumPy
 - Joblib
 
-### Authentication
-- Supabase
+## 3. Machine Learning Model
 
-## System Architecture
+The application uses a Random Forest classifier trained on a combined phishing URL dataset.
 
-URLSentra consists of four main components:
+### Dataset
+- Total unique URLs in the cleaned combined dataset: 361,070- Phishing URLs: 151,290
+- Legitimate URLs: 209,780
+- Data sources: PhiUSIIL and Wangchuk_2026
 
-1. **Frontend:** Next.js provides the user interface and dashboard.
-2. **Backend:** Django REST Framework handles API requests.
-3. **Machine Learning:** A Random Forest model classifies submitted URLs.
-4. **Database and Authentication:** Supabase provides authentication and database services.
+### Data Splitting
 
-### URL Detection Process
+A registered-domain-grouped splitting strategy was used to reduce the risk of URLs from the same registered domain appearing in different datasets.
 
-1. The user enters a website URL.
-2. The frontend sends the URL to the backend.
-3. The backend extracts URL features.
-4. The machine learning model analyzes the features.
-5. The system returns a prediction.
-6. The frontend displays the result.
+| Dataset | Records |
+|---|---:|
+| Training | 288,680 |
+| Validation | 36,085 |
+| Testing | 36,085 |
+| Total | 360,850 |
 
+The split datasets contain 360,850 records. The remaining 220 records from the cleaned combined dataset were not included in these splits.
 
-## Machine Learning Model
+### Model Evaluation
 
-URLSentra uses a Random Forest classification model for phishing URL detection.
+The selected Random Forest model was evaluated using the held-out test dataset.
 
-- **Current model:** V5 Random Forest
-- **Model file:** `ml_model/random_forest_v5.joblib`
-- **Label 0:** Phishing
-- **Label 1:** Legitimate
-- **Decision threshold:** 0.40
+| Metric | Result |
+|---|---:|
+| Accuracy | 80.85% |
+| Phishing Precision | 69.53% |
+| Phishing Recall | 96.57% |
+| Phishing F1-score | 80.85% |
+| ROC-AUC | 96.88% |
 
-The model analyzes URL-based features, including:
+The Random Forest classification threshold was selected using the validation dataset to maximize the phishing F1-score.
 
-- URL length
-- Hostname length
-- Path and query lengths
-- Number of dots and hyphens
-- Special character counts
-- IP address information
-- Suspicious keywords
+- Selected threshold: 0.31
+- Model: `ml_model/random_forest_v7_registered_domain_grouped.joblib`
+- Threshold configuration: `data/processed/model_thresholds_v7.json`
+- Feature extraction: `ml_model/url_features_v5_compatible.py`
 
-The trained model file is not included in this repository because of its large size. It must be supplied separately before running the detection service.
+**Label interpretation:**
+- Label 0: Phishing
+- Label 1: Legitimate
 
+Model predictions are based on learned patterns and should not be treated as a guarantee that a website is safe or malicious.
 
-## Installation and Setup
+## 4. Main Application Features
 
-### 1. Clone the Repository
-```bash
-git clone https://github.com/Assumptakv/URLSentra.git
-cd URLSentra
+- User registration and login.
+- Password recovery.
+- URL submission and phishing detection.
+- Detection results and prediction confidence.
+- URL-check history.
+- Safe websites and threats monitoring.
+- User profile management.
+- User feedback and contact pages.
+
+## 5. API Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/auth/register/` | User registration |
+| POST | `/api/auth/login/` | User login |
+| POST | `/api/auth/forgot-password/` | Password recovery |
+| POST | `/api/detector/check/` | Check a submitted URL |
+
+## 6. Project Structure
+
+```text
+URLSentra/
+├── accounts/
+├── config/
+├── detector/
+│   └── services/
+├── frontend/
+│   ├── app/
+│   ├── components/
+│   └── lib/
+├── ml_model/
+│   ├── random_forest_v7_registered_domain_grouped.joblib
+│   └── url_features_v5_compatible.py
+├── data/
+│   └── processed/
+│       └── model_thresholds_v7.json
+├── manage.py
+├── requirements.txt
+└── README.md
 ```
 
-### 2. Set Up the Backend
+## 7. Local Installation and Setup
 
-Create and activate a Python virtual environment:
+### Prerequisites
+- Python
+- Node.js and npm
+- A Supabase project
+
+### Backend Setup
+
+From the project root, run:
+
 ```powershell
 python -m venv venv
-.\venv\Scripts\Activate
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-Install the required packages:
-```powershell
-pip install -r requirements.txt
-```
+Create a `.env` file in the project root:
 
-Create a .env file in the project root and configure:
 ```env
 DJANGO_SECRET_KEY=your_django_secret_key
 DJANGO_DEBUG=True
-DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
-SUPABASE_URL=your_supabase_url
+SUPABASE_URL=your_supabase_project_url
 SUPABASE_ANON_KEY=your_supabase_anon_key
 SUPABASE_SECRET_KEY=your_supabase_secret_key
 ```
 
-Place the trained model at ml_model/random_forest_v5.joblib.
-
 Run the backend:
+
 ```powershell
-python manage.py check
+python manage.py migrate
 python manage.py runserver
 ```
 
-The backend will be available at http://127.0.0.1:8000.
+Backend address: `http://127.0.0.1:8000`
 
+### Frontend Setup
 
-### 3. Set Up the Frontend
+Open another terminal:
 
-Open a new terminal and navigate to the frontend folder:
 ```powershell
 cd frontend
-```
-
-Install the frontend dependencies:
-```powershell
 npm install
 ```
 
-Create a .env.local file inside the frontend folder:
+Create a `.env.local` file inside the frontend folder:
+
 ```env
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
 ```
 
-Start the frontend development server:
+If your frontend uses `NEXT_PUBLIC_SUPABASE_ANON_KEY` instead, configure the variable required by your frontend code.
+
+Start the frontend:
+
 ```powershell
 npm run dev
 ```
 
-Open http://localhost:3000 in your browser.
+Frontend address: `http://localhost:3000`
 
+**Security:** Never commit `.env` or `.env.local` files or expose Supabase secret keys.
 
-## API Endpoints
+## 8. Limitations and Future Improvements
 
-URLSentra provides the following REST API endpoints:
+- Improve model generalization across different URL sources.
+- Evaluate performance using additional independent datasets.
+- Continue improving URL feature extraction and detection accuracy.
+- Enhance monitoring and reporting capabilities.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /api/auth/register/ | Register a user |
-| POST | /api/auth/login/ | User login |
-| POST | /api/auth/forgot-password/ | Request password recovery |
-| POST | /api/detector/check/ | Analyze a URL for phishing |
-
-The URL detection endpoint requires user authentication.
-
-## Security
-
-- User authentication is managed through Supabase.
-- Backend API endpoints handle authentication and URL detection requests.
-- Environment variables are used for sensitive configuration.
-- Secret keys and environment files should never be committed to GitHub.
-
-
-## Future Improvements
-
-- Improve model performance using additional datasets.
-- Evaluate different machine learning algorithms.
-- Add more URL-based features.
-- Improve detection of previously unseen phishing websites.
-- Expand dashboard reporting and analytics.
-- Deploy the application for public access.
-
-## Author
+## 9. Author
 
 **Assumpta Nyirambarushimana**
 
-Bachelor of Business Administration with Honours in Business Information Technology
-University of Rwanda
-
-## Repository
-
 GitHub: https://github.com/Assumptakv/URLSentra
-

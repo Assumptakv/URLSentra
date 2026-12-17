@@ -1,9 +1,9 @@
-﻿import joblib
+import joblib
 import pandas as pd
 
 from pathlib import Path
-from ml_model.url_features_v5 import (
-    extract_url_features_v5,
+from ml_model.url_features_v5_compatible import (
+    extract_url_features_v5_compatible,
     FEATURE_NAMES_V5
 )
 
@@ -11,7 +11,7 @@ from ml_model.url_features_v5 import (
 MODEL_PATH = (
     Path(__file__).resolve().parents[2]
     / "ml_model"
-    / "random_forest_v5.joblib"
+    / "random_forest_v5_compressed.joblib"
 )
 
 PHISHING_THRESHOLD = 0.40
@@ -28,7 +28,7 @@ def predict_url_v5(url):
     Label 1 = Legitimate
     """
 
-    features = extract_url_features_v5(url)
+    features = extract_url_features_v5_compatible(url)
 
     input_data = pd.DataFrame(
         [[features[name] for name in FEATURE_NAMES_V5]],
@@ -57,3 +57,4 @@ def predict_url_v5(url):
         "threshold": PHISHING_THRESHOLD,
         "model_version": "V5"
     }
+

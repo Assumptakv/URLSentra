@@ -1,4 +1,4 @@
-﻿.env
+.env
 .env.*
 !.env.example
 
@@ -26,3 +26,17 @@ detector/views_original_backup.py
 frontend/app/dashboard/page.tsx.backup
 frontend/app/dashboard/page_before_auth_backup.tsx
 frontend/app/page.tsx.backup
+
+# Include the compressed production model
+!ml_model/random_forest_v5_compressed.joblib
+staticfiles/
+config/settings_before_vercel.py
+.vercel
+.env*
+# URLSentra V7 production files
+!data/processed/
+!data/processed/model_thresholds_v7.json
+!ml_model/random_forest_v7_registered_domain_grouped.joblib
+# Keep processed datasets local; publish only the V7 threshold
+data/processed/*
+!data/processed/model_thresholds_v7.json

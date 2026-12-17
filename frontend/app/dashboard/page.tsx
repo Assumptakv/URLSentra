@@ -1,13 +1,14 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import SiteHeader from "../../components/SiteHeader";
+import SiteFooter from "../../components/SiteFooter";
 import { supabase } from "../../lib/supabase";
 import {
   ShieldCheck,
   ShieldAlert,
   Search,
-  LogOut,
   Link as LinkIcon,
   Clock,
   User,
@@ -44,7 +45,7 @@ export default function Dashboard() {
       const { data, error } = await supabase.auth.getUser();
 
       if (error || !data.user) {
-        router.replace("/");
+        router.replace("/login");
         return;
       }
 
@@ -57,17 +58,6 @@ export default function Dashboard() {
 
     checkUser();
   }, [router]);
-
-  async function handleLogout() {
-    const { error } = await supabase.auth.signOut();
-
-    if (error) {
-      setMessage("Unable to log out. Please try again.");
-      return;
-    }
-
-    router.replace("/");
-  }
 
   async function handleCheckUrl(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -107,22 +97,16 @@ export default function Dashboard() {
     setChecking(true);
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-
-      if (!apiUrl) {
-        throw new Error("The backend API address is not configured.");
-      }
-
       const { data: { session }, error: sessionError } =
         await supabase.auth.getSession();
 
       if (sessionError || !session?.access_token) {
-        router.replace("/");
+        router.replace("/login");
         throw new Error("Your session has expired. Please log in again.");
       }
 
       const response = await fetch(
-        `${apiUrl}/api/detector/check/`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/detector/check/`,
         {
           method: "POST",
           headers: {
@@ -179,24 +163,7 @@ export default function Dashboard() {
 
   return (
     <main className="min-h-screen bg-slate-950 text-white">
-      <nav className="border-b border-slate-800 bg-slate-900">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600">
-              <ShieldCheck size={23} />
-            </div>
-            <span className="text-2xl font-bold">URLSentra</span>
-          </div>
-
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-2 rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300 transition hover:border-red-500 hover:text-red-400"
-          >
-            <LogOut size={17} />
-            Log Out
-          </button>
-        </div>
-      </nav>
+      <SiteHeader variant="authenticated" activePath="/dashboard" />
 
       <div className="mx-auto max-w-7xl px-6 py-12">
         <section className="mb-10">
@@ -359,17 +326,15 @@ export default function Dashboard() {
           <div className="mt-8 flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-950 p-4">
             <Clock size={19} className="mt-0.5 shrink-0 text-blue-400" />
             <p className="text-sm leading-6 text-slate-400">
-              Your statistics currently count checks in this session.
-              Permanent URL analysis history will be implemented later.
+              Your statistics count checks in this session. Your completed URL analyses are also saved in your URL History.
             </p>
           </div>
         </section>
 
-        <footer className="mt-12 border-t border-slate-800 pt-6 text-center text-sm text-slate-500">
-          &copy; 2026 URLSentra. Intelligent Website Security.
-        </footer>
+        <SiteFooter />
       </div>
     </main>
   );
 }
+
 
